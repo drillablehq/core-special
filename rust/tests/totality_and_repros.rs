@@ -48,12 +48,13 @@ fn build_100k_sorted_p() -> Vec<f64> {
 fn assert_total_monotone<F: Fn(f64) -> f64>(label: &str, ps: &[f64], f: F) {
     let mut prev: Option<f64> = None;
     let mut mono_viol = 0usize;
-    let mut slow_gt1ms = 0usize;
+    let mut hangs_gt50ms = 0usize;
+    let sweep_t0 = Instant::now();
     for &p in ps {
         let t0 = Instant::now();
         let x = f(p);
-        if t0.elapsed() > Duration::from_millis(1) {
-            slow_gt1ms += 1;
+        if t0.elapsed() > Duration::from_millis(50) {
+            hangs_gt50ms += 1;
         }
         assert!(x.is_finite(), "{label}: non-finite output {x} at p={p:e}");
         if let Some(pv) = prev {
@@ -64,7 +65,12 @@ fn assert_total_monotone<F: Fn(f64) -> f64>(label: &str, ps: &[f64], f: F) {
         prev = Some(x);
     }
     assert_eq!(mono_viol, 0, "{label}: expected 0 monotonicity violations, got {mono_viol}");
-    assert_eq!(slow_gt1ms, 0, "{label}: expected 0 calls > 1ms, got {slow_gt1ms}");
+    assert_eq!(hangs_gt50ms, 0, "{label}: expected 0 calls > 50ms, got {hangs_gt50ms}");
+    assert!(
+        sweep_t0.elapsed() < Duration::from_secs(5),
+        "{label}: 100k sweep exceeded 5s ({:?})",
+        sweep_t0.elapsed()
+    );
 }
 
 #[test]
