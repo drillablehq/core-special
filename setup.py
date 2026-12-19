@@ -9,7 +9,7 @@ extra_compile_args: list[str] = []
 libraries: list[str] = []
 
 if sys.platform == "win32":
-    extra_compile_args = ["/O2", "/fp:precise", "/fp:contract-"]
+    extra_compile_args = ["/O2", "/fp:strict"]
 else:
     extra_compile_args = ["-std=c99", "-O3", "-ffp-contract=off", "-Wall", "-Wextra"]
     if platform.machine().lower() in ("x86_64", "amd64"):
