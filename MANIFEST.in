@@ -1,0 +1,4 @@
+include LICENSE
+include README.md
+include include/core_special.h
+include src/core_special/*.c

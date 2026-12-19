@@ -1,0 +1,315 @@
+{
+  "eval_version": "2.0.0",
+  "split": "primary",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "scipy_version": "1.18.1",
+  "elapsed_sec": 2.32,
+  "overall_pass": true,
+  "gates": {
+    "G1_packaging_zero_cc_zero_libm": {
+      "pass": true,
+      "zero_cc_import": true,
+      "ext_name": "_core_special_ext.cpython-312-darwin.so",
+      "forbidden_libm_symbols": []
+    },
+    "G2_compile_time_guards": {
+      "pass": true,
+      "strict_c99_pedantic_ok": true,
+      "fast_math_rejected": true
+    },
+    "G3_ieee_specials_zero_hang": {
+      "pass": true,
+      "total_combos": 1127,
+      "per_fn": {
+        "hyp1f1": {
+          "n_combos": 343,
+          "elapsed_ms": 0.07,
+          "bad_nan_with_ok": 0,
+          "bad_inf_with_ok": 0,
+          "bad_nan_input_handling": 0,
+          "pass": true
+        },
+        "hyperu": {
+          "n_combos": 343,
+          "elapsed_ms": 0.01,
+          "bad_nan_with_ok": 0,
+          "bad_inf_with_ok": 0,
+          "bad_nan_input_handling": 0,
+          "pass": true
+        },
+        "gammaincc": {
+          "n_combos": 49,
+          "elapsed_ms": 0.01,
+          "bad_nan_with_ok": 0,
+          "bad_inf_with_ok": 0,
+          "bad_nan_input_handling": 0,
+          "pass": true
+        },
+        "jv": {
+          "n_combos": 49,
+          "elapsed_ms": 0.01,
+          "bad_nan_with_ok": 0,
+          "bad_inf_with_ok": 0,
+          "bad_nan_input_handling": 0,
+          "pass": true
+        },
+        "betainc": {
+          "n_combos": 343,
+          "elapsed_ms": 0.01,
+          "bad_nan_with_ok": 0,
+          "bad_inf_with_ok": 0,
+          "bad_nan_input_handling": 0,
+          "pass": true
+        }
+      }
+    },
+    "G4_zero_silent_corruption": {
+      "pass": true,
+      "split": "primary",
+      "total_ok_scored": 1493,
+      "total_silent_corruptions": 0,
+      "silent_corruption_rate": 0.0,
+      "strata": [
+        {
+          "stratum": "hyp1f1_exact_primary",
+          "n": 120,
+          "n_ok": 120,
+          "coverage": 1.0,
+          "ulp_tol": 0.5001,
+          "max_ulp_ok": 0.4954,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "hyp1f1_fast_primary",
+          "n": 120,
+          "n_ok": 120,
+          "coverage": 1.0,
+          "ulp_tol": 64.0,
+          "max_ulp_ok": 16.693,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "hyp1f1_ext_z_pos_0_700",
+          "n": 80,
+          "n_ok": 80,
+          "coverage": 1.0,
+          "ulp_tol": 16.0,
+          "max_ulp_ok": 0.4914,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "hyp1f1_ext_z_neg_700_30",
+          "n": 80,
+          "n_ok": 80,
+          "coverage": 1.0,
+          "ulp_tol": 16.0,
+          "max_ulp_ok": 0.4869,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "hyp1f1_unsupported_domain",
+          "n": 40,
+          "n_ok": 0,
+          "coverage": 0.0,
+          "ulp_tol": 16.0,
+          "max_ulp_ok": 0.0,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "hyperu_primary",
+          "n": 100,
+          "n_ok": 100,
+          "coverage": 1.0,
+          "ulp_tol": 32.0,
+          "max_ulp_ok": 7.1537,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "hyperu_ext_x_1e-8_0.1",
+          "n": 80,
+          "n_ok": 80,
+          "coverage": 1.0,
+          "ulp_tol": 32.0,
+          "max_ulp_ok": 3.1162,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "hyperu_ext_x_30_1e4",
+          "n": 80,
+          "n_ok": 80,
+          "coverage": 1.0,
+          "ulp_tol": 32.0,
+          "max_ulp_ok": 2.9056,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "hyperu_ext_b_15_100",
+          "n": 80,
+          "n_ok": 80,
+          "coverage": 1.0,
+          "ulp_tol": 64.0,
+          "max_ulp_ok": 19.7663,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "gammaincc_10_500",
+          "n": 100,
+          "n_ok": 100,
+          "coverage": 1.0,
+          "ulp_tol": 16.0,
+          "max_ulp_ok": 3.7849,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "gammaincc_broad",
+          "n": 100,
+          "n_ok": 97,
+          "coverage": 0.97,
+          "ulp_tol": 64.0,
+          "max_ulp_ok": 6.476,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "gammaincc_ext_a_1e4_1e6",
+          "n": 60,
+          "n_ok": 60,
+          "coverage": 1.0,
+          "ulp_tol": 32.0,
+          "max_ulp_ok": 29.7657,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "jv_primary",
+          "n": 100,
+          "n_ok": 100,
+          "coverage": 1.0,
+          "ulp_tol": 2.0,
+          "max_ulp_ok": 0.5734,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "jv_v_50_1000",
+          "n": 80,
+          "n_ok": 80,
+          "coverage": 1.0,
+          "ulp_tol": 4.0,
+          "max_ulp_ok": 0.5938,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "jv_x_316_1e5",
+          "n": 80,
+          "n_ok": 80,
+          "coverage": 1.0,
+          "ulp_tol": 4.0,
+          "max_ulp_ok": 0.6232,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "jv_near_zeros_1e-6",
+          "n": 80,
+          "n_ok": 80,
+          "coverage": 1.0,
+          "ulp_tol": 16.0,
+          "max_ulp_ok": 0.7228,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "jv_unsupported_neg_nonint",
+          "n": 40,
+          "n_ok": 0,
+          "coverage": 0.0,
+          "ulp_tol": 16.0,
+          "max_ulp_ok": 0.0,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "betainc_primary",
+          "n": 120,
+          "n_ok": 116,
+          "coverage": 0.9667,
+          "ulp_tol": 256.0,
+          "max_ulp_ok": 22.8706,
+          "silent_corruptions": 0,
+          "pass": true
+        },
+        {
+          "stratum": "betainc_ext_gt3500",
+          "n": 40,
+          "n_ok": 40,
+          "coverage": 1.0,
+          "ulp_tol": 16.0,
+          "max_ulp_ok": 2.9828,
+          "silent_corruptions": 0,
+          "pass": true
+        }
+      ]
+    },
+    "G5_bit_identity_6000": {
+      "pass": true,
+      "total_evaluations": 6000,
+      "local_hashes_match_cross_cpu_receipt": true,
+      "mismatches": {},
+      "wasm32_status": "skipped (wasmtime not installed)"
+    },
+    "G6_speed_vs_scipy": {
+      "pass": true,
+      "kernels": {
+        "hyp1f1_fast": {
+          "scipy_ns": 237.3,
+          "cs_ns": 85.3,
+          "speedup": 2.78,
+          "pass": true
+        },
+        "hyperu": {
+          "scipy_ns": 23762.1,
+          "cs_ns": 1310.5,
+          "speedup": 18.13,
+          "pass": true
+        },
+        "gammaincc_10_500": {
+          "scipy_ns": 101.6,
+          "cs_ns": 72.4,
+          "speedup": 1.4,
+          "pass": true
+        },
+        "gammaincc_broad": {
+          "scipy_ns": 152.1,
+          "cs_ns": 69.6,
+          "speedup": 2.19,
+          "pass": true
+        },
+        "jv": {
+          "scipy_ns": 575.2,
+          "cs_ns": 300.7,
+          "speedup": 1.91,
+          "pass": true
+        },
+        "betainc": {
+          "scipy_ns": 145.9,
+          "cs_ns": 124.1,
+          "speedup": 1.18,
+          "pass": true
+        }
+      }
+    }
+  }
+}

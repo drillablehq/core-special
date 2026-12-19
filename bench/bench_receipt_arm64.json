@@ -1,0 +1,87 @@
+{
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "scipy_version": "1.18.1",
+  "numpy_version": "2.5.5",
+  "mpmath_dps": 80,
+  "results": {
+    "hyp1f1_fast": {
+      "domain": "0 < a < b <= 30, -30 <= z < 0",
+      "n_ulp": 400,
+      "scipy_ns": 452.2,
+      "cs_ns": 154.4,
+      "speedup": 2.93,
+      "scipy_max_ulp": 141.13,
+      "cs_max_ulp": 20.425,
+      "cs_med_ulp": 2.143,
+      "ulp_gain": 6.9
+    },
+    "hyp1f1_exact": {
+      "domain": "0 < a < b <= 30, -30 <= z < 0",
+      "n_ulp": 400,
+      "scipy_ns": 452.2,
+      "cs_ns": 1084.4,
+      "speedup": 0.42,
+      "scipy_max_ulp": 141.13,
+      "cs_max_ulp": 0.4997,
+      "cs_gt_0p5_ulp": 0,
+      "ulp_gain": 282.4
+    },
+    "hyperu": {
+      "domain": "a in [0.1,15], b in [-5,15], x in [0.1,30]",
+      "n_ulp": 200,
+      "scipy_ns": 46281.9,
+      "cs_ns": 2709.4,
+      "speedup": 17.08,
+      "scipy_max_ulp": 4371806601.1,
+      "cs_max_ulp": 8.89,
+      "cs_med_ulp": 0.476,
+      "ulp_gain": 491596613.0
+    },
+    "gammaincc_10_500": {
+      "domain": "a in [10,500], x/a in [0.5,1.5]",
+      "n_ulp": 400,
+      "scipy_ns": 215.0,
+      "cs_ns": 155.1,
+      "speedup": 1.39,
+      "scipy_max_ulp": 882.02,
+      "cs_max_ulp": 7.19,
+      "cs_med_ulp": 0.455,
+      "ulp_gain": 122.7
+    },
+    "gammaincc_broad": {
+      "domain": "a in [1e-4,1e4], x in [1e-6,1e4]",
+      "n_ulp": 354,
+      "scipy_ns": 324.1,
+      "cs_ns": 148.7,
+      "speedup": 2.18,
+      "scipy_max_ulp": 5797.15,
+      "cs_max_ulp": 47.7,
+      "cs_med_ulp": 0.218,
+      "ulp_gain": 121.5
+    },
+    "jv": {
+      "domain": "v in [0,50], x in [0.01,316]",
+      "n_ulp": 400,
+      "scipy_ns": 1209.9,
+      "cs_ns": 636.5,
+      "speedup": 1.9,
+      "scipy_max_ulp": 4662.53,
+      "cs_max_ulp": 0.612,
+      "cs_med_ulp": 0.254,
+      "cs_gt_1_ulp": 0,
+      "ulp_gain": 7614.8
+    },
+    "betainc": {
+      "domain": "a,b in [0.01,3162] + near-peak",
+      "n_ulp": 491,
+      "scipy_ns": 313.7,
+      "cs_ns": 261.4,
+      "speedup": 1.2,
+      "scipy_max_ulp": 1445.45,
+      "cs_max_ulp": 121.84,
+      "cs_med_ulp": 0.738,
+      "ulp_gain": 11.9
+    }
+  }
+}

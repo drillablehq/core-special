@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "core-special"
+version = "2.0.0"
+description = "Zero-libm, cross-CPU bit-identical C99 + Python/NumPy special functions and strictly monotone Beta/Gamma quantiles with fail-closed checked status API."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.24"]
+keywords = ["special-functions", "numerical", "quantiles", "deterministic", "scipy"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Programming Language :: C",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.urls]
+Homepage = "https://drillable.com"
+Repository = "https://github.com/drillablehq/core-special"
+Issues = "https://github.com/drillablehq/core-special/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+core_special = ["*.h", "*.c"]

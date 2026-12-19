@@ -1,0 +1,69 @@
+{
+  "local_host": "macOS-26.5.2-arm64-arm-64bit",
+  "local_compiler": "clang -O3 -ffp-contract=off (arm64)",
+  "remote_host": "Intel(R) Xeon(R) W-2295 CPU @ 3.00GHz (x86_64)",
+  "remote_compilers": [
+    "gcc -O3 -mfma -ffp-contract=off (x86_64)",
+    "clang -O3 -mfma -ffp-contract=off (x86_64)"
+  ],
+  "total_evaluations": 6000,
+  "matched_arm64_vs_xeon_gcc": 6000,
+  "matched_arm64_vs_xeon_clang": 6000,
+  "all_6000_bit_identical": true,
+  "per_kernel": {
+    "hyp1f1_fast": {
+      "n_points": 1000,
+      "fnv1a_arm64_clang": "e6229b75dcf9c6f1",
+      "fnv1a_xeon_gcc": "e6229b75dcf9c6f1",
+      "fnv1a_xeon_clang": "e6229b75dcf9c6f1",
+      "bit_identical_arm64_vs_xeon_gcc": "1000/1000",
+      "bit_identical_arm64_vs_xeon_clang": "1000/1000",
+      "all_three_identical": true
+    },
+    "hyp1f1_exact": {
+      "n_points": 1000,
+      "fnv1a_arm64_clang": "f02ae0a5bddda872",
+      "fnv1a_xeon_gcc": "f02ae0a5bddda872",
+      "fnv1a_xeon_clang": "f02ae0a5bddda872",
+      "bit_identical_arm64_vs_xeon_gcc": "1000/1000",
+      "bit_identical_arm64_vs_xeon_clang": "1000/1000",
+      "all_three_identical": true
+    },
+    "hyperu_fast": {
+      "n_points": 1000,
+      "fnv1a_arm64_clang": "84ae0ab8bdfcd186",
+      "fnv1a_xeon_gcc": "84ae0ab8bdfcd186",
+      "fnv1a_xeon_clang": "84ae0ab8bdfcd186",
+      "bit_identical_arm64_vs_xeon_gcc": "1000/1000",
+      "bit_identical_arm64_vs_xeon_clang": "1000/1000",
+      "all_three_identical": true
+    },
+    "gammaincc_fast": {
+      "n_points": 1000,
+      "fnv1a_arm64_clang": "218433b4bc2ffb60",
+      "fnv1a_xeon_gcc": "218433b4bc2ffb60",
+      "fnv1a_xeon_clang": "218433b4bc2ffb60",
+      "bit_identical_arm64_vs_xeon_gcc": "1000/1000",
+      "bit_identical_arm64_vs_xeon_clang": "1000/1000",
+      "all_three_identical": true
+    },
+    "jv_fast": {
+      "n_points": 1000,
+      "fnv1a_arm64_clang": "2bb0fbf755d2ef2b",
+      "fnv1a_xeon_gcc": "2bb0fbf755d2ef2b",
+      "fnv1a_xeon_clang": "2bb0fbf755d2ef2b",
+      "bit_identical_arm64_vs_xeon_gcc": "1000/1000",
+      "bit_identical_arm64_vs_xeon_clang": "1000/1000",
+      "all_three_identical": true
+    },
+    "betainc_fast": {
+      "n_points": 1000,
+      "fnv1a_arm64_clang": "c4f371f419ffc5b2",
+      "fnv1a_xeon_gcc": "c4f371f419ffc5b2",
+      "fnv1a_xeon_clang": "c4f371f419ffc5b2",
+      "bit_identical_arm64_vs_xeon_gcc": "1000/1000",
+      "bit_identical_arm64_vs_xeon_clang": "1000/1000",
+      "all_three_identical": true
+    }
+  }
+}

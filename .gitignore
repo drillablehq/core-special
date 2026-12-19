@@ -1,0 +1,28 @@
+# Python build & caches
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+uv.lock
+
+# Rust build artifacts
+rust/target/
+
+# Internal R&D loop state, probes, and scratch runs (not part of public release)
+.rd_loop/
+.*_loop_state.json.lock
+.loop_state.json.lock
+v2_charter.json
+v2_loop_state.json
+probes/
+reframe_cycle*/
+runs/
+scripts/scan_scipy_expansion.py
+
+# OS & editor files
+.DS_Store
+*.swp

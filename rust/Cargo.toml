@@ -1,0 +1,32 @@
+[package]
+name = "core-special"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Zero-panic, zero-hang, strictly monotone, cross-CPU bit-identical special functions and Beta/Gamma/ChiSquared/InverseGamma quantiles (no_std C99 core, zero libm transcendentals)."
+readme = "README.md"
+repository = "https://github.com/drillablehq/core-special"
+homepage = "https://drillable.com"
+documentation = "https://docs.rs/core-special"
+keywords = ["special-functions", "statistics", "quantiles", "deterministic", "no-std"]
+categories = ["mathematics", "science", "no-std"]
+include = [
+    "Cargo.toml",
+    "README.md",
+    "LICENSE",
+    "build.rs",
+    "csrc/**",
+    "src/**",
+    "tests/**",
+    "examples/**",
+]
+
+[features]
+default = ["std"]
+std = []
+
+[build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+statrs = "=0.19.1"

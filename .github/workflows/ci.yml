@@ -1,0 +1,87 @@
+name: Verify core-special
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  c99-and-hygiene:
+    name: C99 Strict + Header Sync + Symbol Audit
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify C99 header is synced to Rust crate
+        run: cmp include/core_special.h rust/csrc/core_special.h
+
+      - name: Strict C99 compile + deterministic hash check
+        run: |
+          ARCH_FLAGS=""
+          if [ "$(uname -m)" = "x86_64" ]; then ARCH_FLAGS="-mfma"; fi
+          cc -std=c99 -O3 -ffp-contract=off $ARCH_FLAGS -Wall -Wextra -Werror -pedantic \
+            -Iinclude bench/bit_identity_check.c -lm -o /tmp/bit_id
+          /tmp/bit_id >/dev/null
+
+      - name: Verify compile-time -ffast-math rejection
+        run: |
+          if cc -std=c99 -O3 -ffast-math -Iinclude -x c - -fsyntax-only <<< '#include "core_special.h"' 2>/dev/null; then
+            echo "ERROR: -ffast-math was not rejected"
+            exit 1
+          fi
+
+  rust:
+    name: Rust Crate (no_std + 500k Totality + Package)
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Check #![no_std] build
+        working-directory: rust
+        run: cargo check --no-default-features
+
+      - name: Run 500k totality & upstream bug reproducer suite
+        working-directory: rust
+        run: cargo test --release
+
+      - name: Verify cargo package self-containment
+        working-directory: rust
+        run: cargo package --locked
+
+  python:
+    name: Python Wheel + Sdist + eval.py
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build sdist & wheel and install from sdist
+        run: |
+          python3 -m pip install --upgrade pip build numpy scipy mpmath
+          python3 -m build
+          python3 -m pip install dist/core_special-*.tar.gz
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run deterministic verification suite (primary split)
+        run: python3 eval.py --split primary
