@@ -1,6 +1,6 @@
 [package]
 name = "core-special"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 license = "MIT"
 description = "Zero-panic, zero-hang, strictly monotone, cross-CPU bit-identical special functions and Beta/Gamma/ChiSquared/InverseGamma quantiles (no_std C99 core, zero libm transcendentals)."
