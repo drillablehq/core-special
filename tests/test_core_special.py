@@ -147,6 +147,14 @@ class TestCoreSpecial(unittest.TestCase):
         self.assertTrue(math.isnan(v))
         self.assertEqual(st, cs.STATUS_DOMAIN_UNSUPPORTED)
 
+        # Extreme-asymmetry betainc (TOMS 708 bgrat, a <= 100 and b > 3500 or vice versa)
+        b_asym1 = cs.betainc(3.0719, 9.1637e11, 3.372406527773123e-12)
+        self.assertAlmostEqual(b_asym1, 5.799875144387829e-01, delta=1e-13)
+        b_asym2 = cs.betainc(5018337.767149, 1.778e-6, 1.0 - 1e-12)
+        self.assertAlmostEqual(b_asym2, 2.066943614698767e-05, delta=1e-17)
+        b_asym3 = cs.betainc(138021893.806728, 7.155e-5, 1.0 - 1e-12)
+        self.assertAlmostEqual(b_asym3, 5.944825407339475e-04, delta=1e-16)
+
 
 if __name__ == "__main__":
     unittest.main()

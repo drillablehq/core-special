@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "core-special"
-version = "2.0.0"
+version = "2.0.1"
 description = "Zero-libm, cross-CPU bit-identical C99 + Python/NumPy special functions and strictly monotone Beta/Gamma quantiles with fail-closed checked status API."
 readme = "README.md"
 license = "MIT"

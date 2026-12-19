@@ -4,7 +4,7 @@
   "platform": "macOS-26.5.2-arm64-arm-64bit",
   "machine": "arm64",
   "scipy_version": "1.18.1",
-  "elapsed_sec": 2.32,
+  "elapsed_sec": 4.03,
   "overall_pass": true,
   "gates": {
     "G1_packaging_zero_cc_zero_libm": {
@@ -24,7 +24,7 @@
       "per_fn": {
         "hyp1f1": {
           "n_combos": 343,
-          "elapsed_ms": 0.07,
+          "elapsed_ms": 0.14,
           "bad_nan_with_ok": 0,
           "bad_inf_with_ok": 0,
           "bad_nan_input_handling": 0,
@@ -32,7 +32,7 @@
         },
         "hyperu": {
           "n_combos": 343,
-          "elapsed_ms": 0.01,
+          "elapsed_ms": 0.02,
           "bad_nan_with_ok": 0,
           "bad_inf_with_ok": 0,
           "bad_nan_input_handling": 0,
@@ -40,7 +40,7 @@
         },
         "gammaincc": {
           "n_combos": 49,
-          "elapsed_ms": 0.01,
+          "elapsed_ms": 0.02,
           "bad_nan_with_ok": 0,
           "bad_inf_with_ok": 0,
           "bad_nan_input_handling": 0,
@@ -48,7 +48,7 @@
         },
         "jv": {
           "n_combos": 49,
-          "elapsed_ms": 0.01,
+          "elapsed_ms": 0.02,
           "bad_nan_with_ok": 0,
           "bad_inf_with_ok": 0,
           "bad_nan_input_handling": 0,
@@ -274,39 +274,39 @@
       "pass": true,
       "kernels": {
         "hyp1f1_fast": {
-          "scipy_ns": 237.3,
-          "cs_ns": 85.3,
-          "speedup": 2.78,
+          "scipy_ns": 451.3,
+          "cs_ns": 154.8,
+          "speedup": 2.92,
           "pass": true
         },
         "hyperu": {
-          "scipy_ns": 23762.1,
-          "cs_ns": 1310.5,
-          "speedup": 18.13,
+          "scipy_ns": 49407.8,
+          "cs_ns": 2813.0,
+          "speedup": 17.56,
           "pass": true
         },
         "gammaincc_10_500": {
-          "scipy_ns": 101.6,
-          "cs_ns": 72.4,
-          "speedup": 1.4,
+          "scipy_ns": 213.8,
+          "cs_ns": 154.8,
+          "speedup": 1.38,
           "pass": true
         },
         "gammaincc_broad": {
-          "scipy_ns": 152.1,
-          "cs_ns": 69.6,
-          "speedup": 2.19,
+          "scipy_ns": 325.2,
+          "cs_ns": 147.4,
+          "speedup": 2.21,
           "pass": true
         },
         "jv": {
-          "scipy_ns": 575.2,
-          "cs_ns": 300.7,
-          "speedup": 1.91,
+          "scipy_ns": 1217.9,
+          "cs_ns": 629.7,
+          "speedup": 1.93,
           "pass": true
         },
         "betainc": {
-          "scipy_ns": 145.9,
-          "cs_ns": 124.1,
-          "speedup": 1.18,
+          "scipy_ns": 310.1,
+          "cs_ns": 264.9,
+          "speedup": 1.17,
           "pass": true
         }
       }

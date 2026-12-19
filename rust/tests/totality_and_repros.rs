@@ -125,6 +125,11 @@ fn special_functions_and_checked_status_zero_panic() {
     assert!((gammainc(100.0, gammaincinv(100.0, 1e-12)) - 1e-12).abs() / 1e-12 < 1e-12);
     assert!((gammaincc(100.0, gammainccinv(100.0, 1e-12)) - 1e-12).abs() / 1e-12 < 1e-12);
     assert!((betainc(1000.0, 1e9, 9.389721085563963e-7) - 0.025).abs() < 1e-12);
+    // Extreme-asymmetry betainc (TOMS 708 bgrat)
+    let ba1 = betainc(3.0719, 9.1637e11, 3.372406527773123e-12);
+    assert!((ba1 - 5.799875144387829e-1).abs() / 5.799875144387829e-1 < 1e-13);
+    let ba2 = betainc(5018337.767149, 1.778e-6, 1.0 - 1e-12);
+    assert!((ba2 - 2.066943614698767e-5).abs() / 2.066943614698767e-5 < 1e-12);
 
     // Checked status API (zero silent corruption; never panics on IEEE specials)
     let r_nan = betaincinv_checked(2.0, 3.0, f64::NAN);

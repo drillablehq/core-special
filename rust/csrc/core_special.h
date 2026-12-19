@@ -1951,10 +1951,132 @@ static inline double cs_betainc_basym_dd(double a, double b, cs_dd dd_x, cs_dd d
     return r;
 }
 
+/* Exact self-normalizing TOMS 708 bgrat asymptotic Gamma expansion for I_x(a_s, b_s)
+ * or I_{1-x}(b_s, a_s) when a_s <= 100 and b_s > 3500 (zero lgamma cancellation, <= 2 ULP). */
+static inline double cs_betainc_bgrat_dd(double a_s, double b_s, cs_dd dd_xs, int want_upper) {
+    if (dd_xs.hi <= 0.0) return want_upper ? 1.0 : 0.0;
+    if (dd_xs.hi > 0.5)  return want_upper ? 0.0 : 1.0;
+
+    cs_dd dd_T = cs_two_sum(b_s, 0.5 * (a_s - 1.0));
+    double T = dd_T.hi;
+    double inv_4T2 = 0.25 / (T * T);
+
+    /* Exact DD -log(1 - x_s) */
+    cs_dd dd_lx;
+    if (dd_xs.hi <= 0.125) {
+        cs_dd s = dd_xs, pk = dd_xs;
+        for (int k = 2; k <= 28; ++k) {
+            pk = cs_dd_mul(pk, dd_xs);
+            cs_dd tk = cs_dd_div_d(pk, (double)k);
+            s = cs_dd_add(s, tk);
+            if (fabs(tk.hi) <= 1e-32 * fabs(s.hi)) break;
+        }
+        dd_lx = s;
+    } else {
+        dd_lx = cs_dd_neg(cs_dd_log_dd(cs_dd_sub(cs_dd_make(1.0), dd_xs)));
+    }
+
+    cs_dd dd_u = cs_dd_mul(dd_T, dd_lx);
+    double u = dd_u.hi + dd_u.lo;
+    if (u <= 0.0) return want_upper ? 1.0 : 0.0;
+
+    /* Coefficients c_n of (sinh(z)/z)^(a_s - 1) = sum_{n>=0} c_n z^(2n) via J.C.P. Miller */
+    static const double S_INV_FACT[13] = {
+        1.0,
+        1.0 / 6.0,
+        1.0 / 120.0,
+        1.0 / 5040.0,
+        1.0 / 362880.0,
+        1.0 / 39916800.0,
+        1.0 / 6227020800.0,
+        1.0 / 1307674368000.0,
+        1.0 / 355687428096000.0,
+        1.0 / 121645100408832000.0,
+        1.0 / 51090942171709440000.0,
+        1.0 / 25852016738884976640000.0,
+        1.0 / 15511210043330985984000000.0
+    };
+    double c[13];
+    c[0] = 1.0;
+    for (int n = 1; n <= 12; ++n) {
+        double acc = 0.0;
+        for (int k = 1; k <= n; ++k) {
+            acc = fma((double)k * (a_s - 1.0) - (double)(n - k), S_INV_FACT[k] * c[n - k], acc);
+        }
+        c[n] = acc / (double)n;
+    }
+
+    /* Self-normalizing R^{-1} = sum_{n>=0} c_n (a_s)_{2n} / (2T)^{2n} (zero lgamma cancellation) */
+    double norm_sum = 1.0, poch = 1.0, pow_r = 1.0;
+    for (int n = 1; n <= 12; ++n) {
+        poch *= (a_s + (double)(2 * n - 2)) * (a_s + (double)(2 * n - 1));
+        pow_r *= inv_4T2;
+        double term = c[n] * poch * pow_r;
+        norm_sum += term;
+        if (fabs(term) <= 1e-17 * fabs(norm_sum)) break;
+    }
+
+    /* Choose non-cancelling tail direction (Q <= 0.5 vs P <= 0.5) */
+    double base_val;
+    int use_upper;
+    if (want_upper) {
+        double q0 = cs_gammaincc_fast(a_s, u);
+        if (q0 <= 0.5) {
+            base_val = q0;
+            use_upper = 1;
+        } else {
+            base_val = cs_gammainc_fast(a_s, u);
+            use_upper = 0;
+        }
+    } else {
+        double p0 = cs_gammainc_fast(a_s, u);
+        if (p0 <= 0.5) {
+            base_val = p0;
+            use_upper = 0;
+        } else {
+            base_val = cs_gammaincc_fast(a_s, u);
+            use_upper = 1;
+        }
+    }
+
+    cs_dd dd_lp = cs_dd_sub(cs_dd_sub(cs_dd_mul_d(cs_dd_log_dd(dd_u), a_s), dd_u), cs_dd_lgamma(a_s));
+    double p_base = (dd_lp.hi > -745.0) ? cs_dd_exp(dd_lp).hi : 0.0;
+
+    double val = base_val;
+    double cur = base_val;
+    double u2_r = (u * u) * inv_4T2;
+    double p_fac = p_base * inv_4T2;
+    double sign = use_upper ? 1.0 : -1.0;
+    for (int n = 1; n <= 12; ++n) {
+        double fac = (a_s + (double)(2 * n - 2)) * (a_s + (double)(2 * n - 1)) * inv_4T2;
+        double bnd = p_fac * (u + a_s + (double)(2 * n - 1));
+        cur = fma(fac, cur, sign * bnd);
+        double term = c[n] * cur;
+        val += term;
+        p_fac *= u2_r;
+        if (fabs(term) <= 1e-17 * (fabs(val) + 1e-300)) break;
+    }
+
+    double res = val / norm_sum;
+    if (use_upper != want_upper) res = 1.0 - res;
+    if (res < 0.0) res = 0.0;
+    if (res > 1.0) res = 1.0;
+    return res;
+}
+
 static inline double cs_betainc_large_core(double a, double b, double x) {
-    int flip = 0;
     cs_dd dd_x = cs_dd_make(x);
     cs_dd dd_y = cs_two_sum(1.0, -x);
+
+    /* Extreme asymmetry (one parameter <= 100, the other > 3500): exact TOMS 708 bgrat */
+    if (a <= 100.0 && b > 3500.0) {
+        return cs_betainc_bgrat_dd(a, b, dd_x, 0);
+    }
+    if (b <= 100.0 && a > 3500.0) {
+        return cs_betainc_bgrat_dd(b, a, dd_y, 1);
+    }
+
+    int flip = 0;
     cs_dd dd_lam = cs_dd_sub(cs_dd_mul_d(dd_y, a), cs_dd_mul_d(dd_x, b));
     if (dd_lam.hi < 0.0) {
         flip = 1;
@@ -2078,6 +2200,67 @@ static inline double cs_betainc_large_core(double a, double b, double x) {
     return r;
 }
 
+/* Exact DD power-series helper for small parameter (a_s < 1e-2, b_s * x_s <= 0.75, x_s <= 0.15)
+ * computing I_{x_s}(a_s, b_s) or 1 - I_{x_s}(a_s, b_s) with zero cancellation in DD. */
+static inline double cs_betainc_tiny_param_dd(double a_s, double b_s, cs_dd dd_xs, int want_comp) {
+    cs_dd dd_ab = cs_two_sum(a_s, b_s);
+    cs_dd dd_lx = cs_dd_log_dd(dd_xs);
+    cs_dd dd_lg_diff;
+    if (b_s >= 14.0) {
+        cs_dd dd_r = cs_dd_div_d(cs_dd_make(a_s), b_s);
+        cs_dd dd_r2 = cs_dd_mul(dd_r, dd_r);
+        cs_dd dd_l1p = cs_dd_add(
+            cs_dd_sub(dd_r, cs_dd_mul_d(dd_r2, 0.5)),
+            cs_dd_mul_d(cs_dd_mul(dd_r2, dd_r), 1.0 / 3.0)
+        );
+        cs_dd dd_stir = cs_dd_sub(cs_dd_stirling_rem_dd(dd_ab), cs_dd_stirling_rem(b_s));
+        dd_lg_diff = cs_dd_add(
+            cs_dd_add(cs_dd_mul_d(cs_dd_log_dd(dd_ab), a_s), cs_dd_mul_d(dd_l1p, b_s - 0.5)),
+            cs_dd_sub(dd_stir, cs_dd_make(a_s))
+        );
+    } else {
+        dd_lg_diff = cs_dd_sub(cs_dd_lgamma_dd(dd_ab), cs_dd_lgamma(b_s));
+    }
+    cs_dd dd_E = cs_dd_sub(cs_dd_add(cs_dd_mul_d(dd_lx, a_s), dd_lg_diff), cs_dd_lgamma(1.0 + a_s));
+    if (dd_E.hi < -745.0) return want_comp ? 1.0 : 0.0;
+
+    cs_dd dd_expE = cs_dd_exp(dd_E);
+    double x = dd_xs.hi;
+    double s_tail = 0.0, poch = 1.0;
+    for (int k = 1; k <= 36; ++k) {
+        double dk = (double)k;
+        poch *= ((dk - b_s) / dk) * x;
+        double term = (a_s * poch) / (a_s + dk);
+        s_tail += term;
+        if (fabs(term) <= 1e-17 * (1.0 + fabs(s_tail))) break;
+    }
+    cs_dd dd_val;
+    if (want_comp) {
+        cs_dd dd_1mE = cs_dd_sub(cs_dd_make(1.0), dd_expE);
+        dd_val = cs_dd_sub(dd_1mE, cs_dd_mul_d(dd_expE, s_tail));
+    } else {
+        dd_val = cs_dd_mul(dd_expE, cs_two_sum(1.0, s_tail));
+    }
+    double r = dd_val.hi + dd_val.lo;
+    if (r < 0.0) r = 0.0;
+    if (r > 1.0) r = 1.0;
+    return r;
+}
+
+static inline double cs_betainc_dispatch(double a, double b, double x) {
+    if (a <= 3500.0 && b <= 3500.0) {
+        double y = 1.0 - x;
+        if (b < 1e-2 && y <= 0.15 && a * y <= 0.75) {
+            return cs_betainc_tiny_param_dd(b, a, cs_two_sum(1.0, -x), 1);
+        }
+        if (a < 1e-2 && x <= 0.15 && b * x <= 0.75) {
+            return cs_betainc_tiny_param_dd(a, b, cs_dd_make(x), 0);
+        }
+        return cs_betainc_fast_core(a, b, x);
+    }
+    return cs_betainc_large_core(a, b, x);
+}
+
 static inline double cs_betainc_fast_s(double a, double b, double x, uint8_t *status) {
     if (isnan(a) || isnan(b) || isnan(x)) {
         cs_set_status(status, CS_STATUS_NAN_INPUT);
@@ -2099,7 +2282,7 @@ static inline double cs_betainc_fast_s(double a, double b, double x, uint8_t *st
         cs_set_status(status, CS_STATUS_DOMAIN_UNSUPPORTED);
         return NAN;
     }
-    double r = (a <= 3500.0 && b <= 3500.0) ? cs_betainc_fast_core(a, b, x) : cs_betainc_large_core(a, b, x);
+    double r = cs_betainc_dispatch(a, b, x);
     if (isnan(r)) {
         cs_set_status(status, CS_STATUS_DOMAIN_UNSUPPORTED);
         return NAN;
@@ -2112,7 +2295,7 @@ static inline double cs_betainc_fast(double a, double b, double x) {
     if (!(a >= 1e-100 && b >= 1e-100 && x > 0.0 && x < 1.0 && isfinite(a) && isfinite(b) && a <= 1e12 && b <= 1e12)) {
         return cs_betainc_fast_s(a, b, x, NULL);
     }
-    return (a <= 3500.0 && b <= 3500.0) ? cs_betainc_fast_core(a, b, x) : cs_betainc_large_core(a, b, x);
+    return cs_betainc_dispatch(a, b, x);
 }
 
 /* ============================================================================
@@ -2470,7 +2653,7 @@ static inline double cs_beta_inv_guess(double a, double b, double p, double lbet
 static inline double cs_betainc_eval_any(double a, double b, double x) {
     if (x <= 0.0) return 0.0;
     if (x >= 1.0) return 1.0;
-    return (a <= 3500.0 && b <= 3500.0) ? cs_betainc_fast_core(a, b, x) : cs_betainc_large_core(a, b, x);
+    return cs_betainc_dispatch(a, b, x);
 }
 
 static inline double cs_betaincinv_fast_core(double a, double b, double p) {
