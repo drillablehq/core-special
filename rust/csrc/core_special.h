@@ -1,4 +1,4 @@
-/* core_special.h — Single-header C99 high-accuracy / high-speed special functions (v1.0)
+/* core_special.h — Single-header C99 high-accuracy / high-speed special functions (v2.0.1)
  *
  * Zero external dependencies, zero libm transcendentals (pure IEEE-754 + fma/sqrt),
  * 100% cross-CPU bit-identical (ARM64 clang, x86_64 gcc/clang with -mfma -ffp-contract=off).
