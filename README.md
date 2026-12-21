@@ -5,8 +5,8 @@
 `core-special` is a deterministic numerical library for special functions and inverse quantiles.
 It ships in three forms from one C99 core:
 - A single C99 header ([include/core_special.h](include/core_special.h)) with zero external dependencies.
-- A native Python/NumPy extension (`v2.0.0`) with no runtime compiler or `ctypes`.
-- A `#![no_std]` Rust crate ([rust/](rust/), `v0.1.0`) with zero runtime dependencies.
+- A native Python/NumPy extension (`v2.0.1`) with no runtime compiler or `ctypes`.
+- A `#![no_std]` Rust crate ([rust/](rust/), `v0.1.2`) with zero runtime dependencies.
 
 **About the name:** `core` refers to the zero-dependency, `#![no_std]` deterministic C99 core.
 `hyp1f1(mode="exact")` rounds to `<= 0.5 ULP`.

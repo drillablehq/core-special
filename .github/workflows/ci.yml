@@ -25,9 +25,35 @@ jobs:
         run: |
           ARCH_FLAGS=""
           if [ "$(uname -m)" = "x86_64" ]; then ARCH_FLAGS="-mfma"; fi
-          cc -std=c99 -O3 -ffp-contract=off $ARCH_FLAGS -Wall -Wextra -Werror -pedantic \
+          cc -std=c99 -O3 -ffp-contract=off $ARCH_FLAGS \
+            -Wall -Wextra -Werror -pedantic -Wconversion -Wshadow -Wundef -Wstrict-prototypes \
             -Iinclude bench/bit_identity_check.c -lm -o /tmp/bit_id
           /tmp/bit_id >/dev/null
+
+      - name: C99 object symbol audit (zero libm transcendentals)
+        run: |
+          ARCH_FLAGS=""
+          if [ "$(uname -m)" = "x86_64" ]; then ARCH_FLAGS="-mfma"; fi
+          cc -std=c99 -O3 -ffp-contract=off -fno-math-errno $ARCH_FLAGS \
+            -Wall -Wextra -Werror -pedantic -Wconversion -Wshadow -Wundef -Wstrict-prototypes \
+            -Iinclude -c src/core_special/core_special_abi.c -o /tmp/core_special_abi.o
+          cc -std=c99 -O3 -ffp-contract=off -fno-math-errno $ARCH_FLAGS \
+            -Wall -Wextra -Werror -pedantic -Wconversion -Wshadow -Wundef -Wstrict-prototypes \
+            -Irust/csrc -c rust/csrc/core_special_rs_ffi.c -o /tmp/core_special_rs_ffi.o
+          python3 - <<'PY'
+          import re, subprocess, sys
+          banned = re.compile(
+              r"^(?:sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|exp|exp2|expm1|log|log2|log10|log1p|pow|lgamma|tgamma|erf|erfc|ldexp|frexp|fmod|hypot|cbrt|remquo)[fl]?$|^__(?:sin|cos|exp|log|pow)"
+          )
+          for obj in ("/tmp/core_special_abi.o", "/tmp/core_special_rs_ffi.o"):
+              out = subprocess.check_output(["nm", "-u", obj], text=True)
+              syms = sorted({ln.strip().split()[-1].lstrip("_") for ln in out.splitlines() if ln.strip()})
+              bad = [s for s in syms if banned.match(s)]
+              print(f"{obj}: undef={syms}")
+              if bad:
+                  print(f"ERROR: disallowed libm transcendental symbols in {obj}: {bad}", file=sys.stderr)
+                  sys.exit(1)
+          PY
 
       - name: Verify compile-time -ffast-math rejection
         run: |
@@ -37,7 +63,7 @@ jobs:
           fi
 
   rust:
-    name: Rust Crate (no_std + 500k Totality + Package)
+    name: Rust Crate (no_std + Zero-Panic + 500k Totality + Package)
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
@@ -47,10 +73,45 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
 
       - name: Check #![no_std] build
         working-directory: rust
         run: cargo check --no-default-features
+
+      - name: Zero-panic Clippy restriction lints (no_std)
+        working-directory: rust
+        run: |
+          cargo clippy --release --no-default-features -- \
+            -D clippy::panic \
+            -D clippy::unwrap_used \
+            -D clippy::expect_used \
+            -D clippy::indexing_slicing \
+            -D clippy::unreachable \
+            -D clippy::todo \
+            -D clippy::unimplemented
+
+      - name: Link-level zero-panic & zero-libm-transcendental object audit
+        working-directory: rust
+        run: |
+          cargo rustc --release --no-default-features --lib -- --emit=obj
+          python3 - <<'PY'
+          import glob, re, subprocess, sys
+          objs = sorted(glob.glob("target/release/deps/core_special-*.o") + glob.glob("target/release/build/core-special-*/out/*.o"))
+          assert objs, "no release object files found"
+          banned = re.compile(
+              r"(?:panicking|panic_bounds_check|unwrap_failed|expect_failed)|^(?:sin|cos|tan|exp|log|pow|lgamma|erfc|ldexp)[fl]?$"
+          )
+          for obj in objs:
+              out = subprocess.check_output(["nm", "-u", obj], text=True)
+              syms = sorted({ln.strip().split()[-1].lstrip("_") for ln in out.splitlines() if ln.strip()})
+              bad = [s for s in syms if banned.search(s)]
+              print(f"{obj}: undef={syms}")
+              if bad:
+                  print(f"ERROR: disallowed panic/libm symbols in {obj}: {bad}", file=sys.stderr)
+                  sys.exit(1)
+          PY
 
       - name: Run 500k totality & upstream bug reproducer suite
         working-directory: rust
@@ -61,7 +122,7 @@ jobs:
         run: cargo package --locked
 
   python:
-    name: Python Wheel + Sdist + eval.py
+    name: Python Wheel + Sdist + Symbol Audit + eval.py
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
@@ -79,6 +140,33 @@ jobs:
           python3 -m pip install --upgrade pip build numpy scipy mpmath
           python3 -m build
           python3 -m pip install dist/core_special-*.tar.gz
+
+      - name: Audit built wheel .so for zero libm transcendentals
+        run: |
+          python3 - <<'PY'
+          import glob, re, subprocess, sys, tempfile, zipfile
+          from pathlib import Path
+          whls = sorted(glob.glob("dist/core_special-*.whl"))
+          assert whls, "no wheel found in dist/"
+          banned = re.compile(
+              r"^(?:sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|exp|exp2|expm1|log|log2|log10|log1p|pow|lgamma|tgamma|erf|erfc|ldexp|frexp|fmod|hypot|cbrt|remquo)[fl]?$|^__(?:sin|cos|exp|log|pow)"
+          )
+          with tempfile.TemporaryDirectory() as td:
+              with zipfile.ZipFile(whls[0]) as zf:
+                  zf.extractall(td)
+              sos = sorted(Path(td).rglob("*.so"))
+              assert sos, "no .so extension found in wheel"
+              for so in sos:
+                  cmd = ["nm", "-D", "--undefined-only", str(so)] if sys.platform.startswith("linux") else ["nm", "-u", str(so)]
+                  out = subprocess.check_output(cmd, text=True)
+                  syms = sorted({ln.strip().split()[-1].lstrip("_") for ln in out.splitlines() if ln.strip()})
+                  bad = [s for s in syms if banned.match(s)]
+                  non_py = [s for s in syms if not s.startswith(("Py", "_Py"))]
+                  print(f"{so.name}: non-Py undef={non_py}")
+                  if bad:
+                      print(f"ERROR: disallowed libm transcendental symbols in wheel {so.name}: {bad}", file=sys.stderr)
+                      sys.exit(1)
+          PY
 
       - name: Run unit tests
         run: python3 -m unittest discover -s tests -v
