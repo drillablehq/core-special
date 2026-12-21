@@ -95,22 +95,27 @@ jobs:
       - name: Link-level zero-panic & zero-libm-transcendental object audit
         working-directory: rust
         run: |
-          cargo rustc --release --no-default-features --lib -- --emit=obj
+          cargo build --release --no-default-features --lib
           python3 - <<'PY'
-          import glob, re, subprocess, sys
-          objs = sorted(glob.glob("target/release/deps/core_special-*.o") + glob.glob("target/release/build/core-special-*/out/*.o"))
-          assert objs, "no release object files found"
+          import re, subprocess, sys, tempfile
+          from pathlib import Path
+          rlib = Path("target/release/libcore_special.rlib").resolve()
+          assert rlib.is_file(), f"missing {rlib}"
           banned = re.compile(
               r"(?:panicking|panic_bounds_check|unwrap_failed|expect_failed)|^(?:sin|cos|tan|exp|log|pow|lgamma|erfc|ldexp)[fl]?$"
           )
-          for obj in objs:
-              out = subprocess.check_output(["nm", "-u", obj], text=True)
-              syms = sorted({ln.strip().split()[-1].lstrip("_") for ln in out.splitlines() if ln.strip()})
-              bad = [s for s in syms if banned.search(s)]
-              print(f"{obj}: undef={syms}")
-              if bad:
-                  print(f"ERROR: disallowed panic/libm symbols in {obj}: {bad}", file=sys.stderr)
-                  sys.exit(1)
+          with tempfile.TemporaryDirectory() as td:
+              subprocess.check_call(["ar", "x", str(rlib)], cwd=td)
+              objs = sorted(Path(td).glob("*.o"))
+              assert objs, f"no .o members found in {rlib}"
+              for obj in objs:
+                  out = subprocess.check_output(["nm", "-u", str(obj)], text=True)
+                  syms = sorted({ln.strip().split()[-1].lstrip("_") for ln in out.splitlines() if ln.strip()})
+                  bad = [s for s in syms if banned.search(s)]
+                  print(f"{obj.name}: undef={syms}")
+                  if bad:
+                      print(f"ERROR: disallowed panic/libm symbols in {obj.name}: {bad}", file=sys.stderr)
+                      sys.exit(1)
           PY
 
       - name: Run 500k totality & upstream bug reproducer suite
