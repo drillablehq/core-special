@@ -5,8 +5,8 @@
 `core-special` is a deterministic numerical library for special functions and inverse quantiles.
 It ships in three forms from one C99 core:
 - A single C99 header ([include/core_special.h](include/core_special.h)) with zero external dependencies.
-- A native Python/NumPy extension (`v2.0.1`) with no runtime compiler or `ctypes`.
-- A `#![no_std]` Rust crate ([rust/](rust/), `v0.1.2`) with zero runtime dependencies.
+- A native Python/NumPy extension (`v2.1.0`) with no runtime compiler or `ctypes`.
+- A `#![no_std]` Rust crate ([rust/](rust/), `v0.2.0`) with zero runtime dependencies.
 
 **About the name:** `core` refers to the zero-dependency, `#![no_std]` deterministic C99 core.
 `hyp1f1(mode="exact")` rounds to `<= 0.5 ULP`.
@@ -19,10 +19,10 @@ Part of [Drillable](https://drillable.com) · [Proofs](https://github.com/drilla
 ## 1. The Problem
 
 Production math libraries drift across CPUs and fail silently in distribution tails.
-- **Cross-CPU drift:** Shipping SciPy `1.18.1` wheels return different 64-bit floats on Apple Silicon `arm64` and Linux `x86_64` for `1,523` of `5,000` tested inputs across five special functions (`hyperu` drifts by up to `571,478 ULP`; `jv` by `3,711 ULP`; `gammaincc` by `2,716 ULP`; `betainc` by `625 ULP`; `hyp1f1` by `37 ULP`).
+- **Cross-CPU drift:** Shipping SciPy `1.18.1` wheels return different 64-bit floats on `arm64` and `x86_64` for `1,523` of `5,000` tested inputs. Drift reaches `571,478 ULP` on `hyperu`, `3,711 ULP` on `jv`, `2,716 ULP` on `gammaincc`, `625 ULP` on `betainc`, and `37 ULP` on `hyp1f1`.
 - **Non-monotone quantiles:** Across `14,280,000` consecutive-float quantile calls on Beta and Gamma distributions, SciPy `1.18.1` steps backward `1,013,621` times on `arm64` and `1,016,877` times on `x86_64`.
 - **Silent tail corruption:** SciPy `1.18.1` returns `NaN` on `betaincinv(5, 2, 1e-200)` (`scipy#26531`) and returns backward error `39.0` on `betaincinv(1000, 1e9, 0.025)` (`boost#1511`).
-- **Rust crate panics and hangs:** Across `500,000` sorted quantile calls covering `statrs#435`, `#485`, `#361`, and `#464`, `statrs 0.19.1` produces `13,351` monotonicity violations plus panics and hangs on `Beta(200, 2)`. `puruspe 0.4.4` panics `73,863` times and produces `10,773` monotonicity violations.
+- **Rust crate panics and hangs:** Across `500,000` sorted quantile calls covering `statrs#435`, `#485`, `#361`, and `#464`, `statrs 0.19.1` produces `13,351` monotonicity violations. It also panics and hangs on `Beta(200, 2)`. `puruspe 0.4.4` panics `73,863` times and produces `10,773` monotonicity violations.
 
 ---
 
@@ -30,9 +30,9 @@ Production math libraries drift across CPUs and fail silently in distribution ta
 
 1. **Zero `libm` transcendental calls:** The C99 core uses pure IEEE-754 arithmetic, `fma`, and `sqrt`. It imports zero `libm` transcendental functions (`sin`, `cos`, `exp`, `log`, `pow`, `lgamma`, `erfc`, `ldexp`).
 2. **Compile-time determinism guards:** [include/core_special.h](include/core_special.h) enables `#pragma STDC FP_CONTRACT OFF`. The compiler rejects `-ffast-math` (`__FAST_MATH__`) and x87 80-bit double rounding (`__FLT_EVAL_METHOD__ == 2`).
-3. **Cross-CPU bit-identity:** Apple Silicon `arm64` (`clang`) and Intel Xeon `x86_64` (`gcc` and `clang`) return identical 64-bit IEEE-754 bit patterns on all `6,000 / 6,000` forward checks ([bench/cross_cpu_bit_identity_receipt.json](bench/cross_cpu_bit_identity_receipt.json)) and all `1,200 / 1,200` inverse-quantile checks.
+3. **Cross-CPU bit-identity:** Apple Silicon `arm64` (`clang`) and Xeon `x86_64` (`gcc`, `clang`) return identical 64-bit IEEE-754 outputs on all `6,000 / 6,000` forward checks ([bench/cross_cpu_bit_identity_receipt.json](bench/cross_cpu_bit_identity_receipt.json)). All `1,200 / 1,200` inverse-quantile checks also match bit for bit.
 4. **Zero silent corruption:** Every function exposes a checked status entry point (`cs_<fn>_s` in C, `return_status=True` in Python, `*_checked` in Rust). Status codes are `STATUS_OK (0)`, `STATUS_DOMAIN_UNSUPPORTED (1)`, `STATUS_OVERFLOW (2)`, `STATUS_UNDERFLOW (3)`, and `STATUS_NAN_INPUT (4)`. Across `1,127` IEEE-754 special-value combinations and both `primary` (`1,493` points) and `holdout` (`1,490` points) splits in [eval.py](eval.py), silent corruption is `0`.
-5. **Strictly monotone, panic-free inverse quantiles:** `betaincinv`, `gammaincinv`, and `gammainccinv` finish on a dyadic-aligned subtree of the 64-bit float ordering. That step prevents backward steps even when forward kernels have `1–4 ULP` rounding jitter.
+5. **Strictly monotone, panic-free inverse quantiles:** `betaincinv`, `gammaincinv`, and `gammainccinv` finish on a dyadic-aligned subtree of the 64-bit float ordering. That step prevents backward steps even when forward kernels have `1 to 4 ULP` rounding jitter.
    - `964 / 964` (`100.0%`) binary64-representable tail-quantile grid points pass at backward error `<= 1e-13` (vs `statrs 0.19.1` `85.6%` at `1e-6`, and `puruspe 0.4.4` `68.9%` at `1e-6` with `248` panics).
    - `0 / 2,001` consecutive-float monotonicity violations on `Beta(5, 5)` near `p = 0.5` (vs SciPy `1.18.1` `218` violations).
    - `0` panics, `0` hangs `> 1 ms`, `0` NaNs, and `0` monotonicity violations across `500,000` sorted calls on `Beta(200, 2)`, `Gamma(1, 1)`, `ChiSquared(1)`, `ChiSquared(129757)`, and `InverseGamma(151, 4.5)`.
@@ -70,9 +70,9 @@ All accuracy checks use 265-bit `mpmath` (`dps=80`) as an independent high-preci
 
 ### Rust vs. `statrs 0.19.1`
 
-- Extreme Gamma tail quantiles: `2.41x–2.67x` faster on `arm64` (`1.16x–1.38x` on `x86_64`).
+- Extreme Gamma tail quantiles: `2.41x to 2.67x` faster on `arm64` (`1.16x to 1.38x` on `x86_64`).
 - `ChiSquared(129757)` sweep (`100,000` calls): `14.73x` faster on `arm64` (`5.15x` on `x86_64`), with `0` monotonicity violations vs `1,091` in `statrs 0.19.1`.
-- Moderate `Beta` / `Gamma(1, 1)` sweeps are `0.23x–0.41x` the speed of `statrs 0.19.1` because `core-special` runs the dyadic monotonicity check.
+- Moderate `Beta` / `Gamma(1, 1)` sweeps are `0.23x to 0.41x` the speed of `statrs 0.19.1` because `core-special` runs the dyadic monotonicity check.
 
 ### Extended Domains Verified (Zero Silent Corruption in [eval.py](eval.py))
 
@@ -82,6 +82,22 @@ All accuracy checks use 265-bit `mpmath` (`dps=80`) as an independent high-preci
 - `betainc`: `a, b in (3500, 1e12]` (`<= 2.98 ULP` on `[3500, 1e6]`).
 - `jv`: `v in (50, 1000]` (`<= 0.625 ULP`), `x in (316, 1e5]` (`<= 0.623 ULP`), and near the first 20 zeros (`<= 1.52 ULP`).
 
+### Zero-Anchored Bessel Kernels (`j0`, `j1`, `y0`, `y1`, `v2.1.0` / Rust `v0.2.0`)
+
+Standard C `libm` and `SciPy 1.18.1` lose all 53 mantissa bits near Bessel zeros due to polynomial cancellation (`3.82e14` to `2.97e17` ULP).
+`core-special` stores each zero `z_k` on `[0, 64]` in 106-bit double-double arithmetic and evaluates factored polynomials `(x - z_k) * P_k(x - z_k)` with zero `libm` transcendentals.
+All four kernels return bit-identical 64-bit IEEE-754 outputs across `arm64` (`clang`) and `x86_64` (`gcc`, `clang`) on all `4,000 / 4,000` checks ([bench/bessel_cross_cpu_bit_identity_receipt.json](bench/bessel_cross_cpu_bit_identity_receipt.json)).
+Run [bench/verify_bessel_01.py](bench/verify_bessel_01.py) to reproduce the table below against 265-bit `mpmath` (`dps=80`) across all `81` zeros (`20 + 20 + 21 + 20`) and verify the cross-CPU `FNV-1a` hashes.
+
+| Function (`[0, 64]`, `verify_bessel_01.py`) | `core-special` Max ULP | System `libm` (`arm64`) | `SciPy 1.18.1` Max ULP | `x86_64` `-O3` Latency (receipt) |
+| :--- | :---: | :---: | :---: | :---: |
+| `j0` (`n=1,370`, 20 zeros) | `0.653` ULP | `3.82e14` ULP | `3.54e15` ULP | `44.5 ns` |
+| `j1` (`n=1,370`, 20 zeros) | `0.765` ULP | `8.95e14` ULP | `4.13e15` ULP | `48.3 ns` |
+| `y0` (`n=1,387`, 21 zeros) | `0.805` ULP | `3.48e15` ULP | `3.71e16` ULP | `45.2 ns` |
+| `y1` (`n=1,370`, 20 zeros) | `0.773` ULP | `4.71e15` ULP | `2.97e17` ULP | `53.0 ns` |
+
+For `x in (64, 1e6]` (`n=21` per function including large zeros `z_30` to `z_3000`), Hankel evaluation stays within `226.6` to `2,046.3` ULP. In the same sweep, `SciPy 1.18.1` reaches `3.55e13` to `8.20e16` ULP. Linux `x86_64` `glibc -lm` reaches `4.46e14` to `5.92e15` ULP on `[0, 64]` ([bench/bessel_cross_cpu_bit_identity_receipt.json](bench/bessel_cross_cpu_bit_identity_receipt.json)).
+
 ---
 
 ## 4. Build, Install, and Verify
@@ -90,7 +106,7 @@ All accuracy checks use 265-bit `mpmath` (`dps=80`) as an independent high-preci
 
 ```bash
 uv build
-uv pip install dist/core_special-2.0.0-*.whl
+uv pip install dist/core_special-2.1.0-*.whl
 
 python3 -m unittest discover -s tests -v
 python3 eval.py --split primary
@@ -110,7 +126,7 @@ cargo run --release --example bench_vs_statrs
 ### C99
 
 Include [include/core_special.h](include/core_special.h) in your project.
-Compile with `-std=c99 -O3 -ffp-contract=off` (add `-mfma` on `x86_64`, or use `/fp:strict` on MSVC).
+Compile with `-std=c99 -O3 -ffp-contract=off` (add `-mfma` on `x86_64`, or use `/fp:strict` on `MSVC`).
 
 ---
 
@@ -128,7 +144,8 @@ q_inv = cs.gammainccinv(100.0, 1e-12)
 
 # Checked status API (zero silent corruption)
 y_exact = cs.hyp1f1(2.5, 6.0, -15.0, mode="exact")
-val, st = cs.jv(1.7976931348623157e308, 1.7976931348623157e308, return_status=True)
+j1_near_zero = cs.j1(3.8317059702075125)
+val, st = cs.y0(-1.0, return_status=True)
 assert st == cs.STATUS_DOMAIN_UNSUPPORTED
 ```
 
@@ -147,4 +164,4 @@ let m = hyp1f1_exact(2.5, 6.0, -15.0);
 
 ## License
 
-MIT. Copyright (c) 2026 Drillable LLC.
+MIT. Copyright (c) 2026 Drillable.

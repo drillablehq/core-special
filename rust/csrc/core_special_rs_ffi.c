@@ -31,3 +31,15 @@ double cs_rs_betainc_s(double a, double b, double x, uint8_t *st) {
 double cs_rs_betaincinv_s(double a, double b, double p, uint8_t *st) {
     return cs_betaincinv_fast_s(a, b, p, st);
 }
+double cs_rs_j0_s(double x, uint8_t *st) {
+    return cs_j0_s(x, st);
+}
+double cs_rs_j1_s(double x, uint8_t *st) {
+    return cs_j1_s(x, st);
+}
+double cs_rs_y0_s(double x, uint8_t *st) {
+    return cs_y0_s(x, st);
+}
+double cs_rs_y1_s(double x, uint8_t *st) {
+    return cs_y1_s(x, st);
+}

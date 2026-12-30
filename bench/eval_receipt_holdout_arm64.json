@@ -1,16 +1,16 @@
 {
   "eval_version": "2.0.0",
   "split": "holdout",
-  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
   "machine": "arm64",
   "scipy_version": "1.18.1",
-  "elapsed_sec": 3.99,
+  "elapsed_sec": 3.76,
   "overall_pass": true,
   "gates": {
     "G1_packaging_zero_cc_zero_libm": {
       "pass": true,
       "zero_cc_import": true,
-      "ext_name": "_core_special_ext.cpython-312-darwin.so",
+      "ext_name": "_core_special_ext.cpython-314-darwin.so",
       "forbidden_libm_symbols": []
     },
     "G2_compile_time_guards": {
@@ -24,7 +24,7 @@
       "per_fn": {
         "hyp1f1": {
           "n_combos": 343,
-          "elapsed_ms": 0.12,
+          "elapsed_ms": 0.08,
           "bad_nan_with_ok": 0,
           "bad_inf_with_ok": 0,
           "bad_nan_input_handling": 0,
@@ -32,7 +32,7 @@
         },
         "hyperu": {
           "n_combos": 343,
-          "elapsed_ms": 0.02,
+          "elapsed_ms": 0.01,
           "bad_nan_with_ok": 0,
           "bad_inf_with_ok": 0,
           "bad_nan_input_handling": 0,
@@ -40,7 +40,7 @@
         },
         "gammaincc": {
           "n_combos": 49,
-          "elapsed_ms": 0.02,
+          "elapsed_ms": 0.01,
           "bad_nan_with_ok": 0,
           "bad_inf_with_ok": 0,
           "bad_nan_input_handling": 0,
@@ -48,7 +48,7 @@
         },
         "jv": {
           "n_combos": 49,
-          "elapsed_ms": 0.02,
+          "elapsed_ms": 0.01,
           "bad_nan_with_ok": 0,
           "bad_inf_with_ok": 0,
           "bad_nan_input_handling": 0,
@@ -274,38 +274,38 @@
       "pass": true,
       "kernels": {
         "hyp1f1_fast": {
-          "scipy_ns": 449.5,
-          "cs_ns": 155.5,
-          "speedup": 2.89,
+          "scipy_ns": 266.4,
+          "cs_ns": 84.3,
+          "speedup": 3.16,
           "pass": true
         },
         "hyperu": {
-          "scipy_ns": 49443.6,
-          "cs_ns": 2791.2,
-          "speedup": 17.71,
+          "scipy_ns": 29060.5,
+          "cs_ns": 1544.2,
+          "speedup": 18.82,
           "pass": true
         },
         "gammaincc_10_500": {
-          "scipy_ns": 219.1,
-          "cs_ns": 153.9,
-          "speedup": 1.42,
+          "scipy_ns": 118.9,
+          "cs_ns": 84.1,
+          "speedup": 1.41,
           "pass": true
         },
         "gammaincc_broad": {
-          "scipy_ns": 321.5,
-          "cs_ns": 148.5,
-          "speedup": 2.16,
+          "scipy_ns": 179.8,
+          "cs_ns": 92.9,
+          "speedup": 1.94,
           "pass": true
         },
         "jv": {
-          "scipy_ns": 1218.2,
-          "cs_ns": 636.5,
-          "speedup": 1.91,
+          "scipy_ns": 689.3,
+          "cs_ns": 377.1,
+          "speedup": 1.83,
           "pass": true
         },
         "betainc": {
-          "scipy_ns": 316.5,
-          "cs_ns": 266.0,
+          "scipy_ns": 170.2,
+          "cs_ns": 143.3,
           "speedup": 1.19,
           "pass": true
         }

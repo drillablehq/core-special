@@ -78,6 +78,28 @@ def _eval_2(
     return out.reshape(aa.shape)
 
 
+def _eval_1(
+    x: ArrayOrFloat,
+    scalar_fn,
+    batch_fn,
+    return_status: bool = False,
+) -> CheckedReturn:
+    if np.ndim(x) == 0:
+        if return_status:
+            val, st = scalar_fn(float(x), True)
+            return float(val), int(st)
+        return float(scalar_fn(float(x), False))
+    xx = np.asarray(x, dtype=np.float64)
+    x_c = np.ascontiguousarray(xx.ravel(), dtype=np.float64)
+    out = np.empty(x_c.size, dtype=np.float64)
+    if return_status:
+        st_arr = np.empty(x_c.size, dtype=np.uint8)
+        batch_fn(x_c, out, st_arr)
+        return out.reshape(xx.shape), st_arr.reshape(xx.shape)
+    batch_fn(x_c, out)
+    return out.reshape(xx.shape)
+
+
 def hyp1f1(
     a: ArrayOrFloat,
     b: ArrayOrFloat,
@@ -177,6 +199,26 @@ def betaincinv(
     return _eval_3(a, b, p, _ext.betaincinv_scalar, _ext.betaincinv_batch, return_status)
 
 
+def j0(x: ArrayOrFloat, *, return_status: bool = False) -> CheckedReturn:
+    """Evaluate zero-anchored Bessel function of the first kind J_0(x) (<= 0.7 ULP across all zeros on [0, 64])."""
+    return _eval_1(x, _ext.j0_scalar, _ext.j0_batch, return_status)
+
+
+def j1(x: ArrayOrFloat, *, return_status: bool = False) -> CheckedReturn:
+    """Evaluate zero-anchored Bessel function of the first kind J_1(x) (<= 0.8 ULP across all zeros on [0, 64])."""
+    return _eval_1(x, _ext.j1_scalar, _ext.j1_batch, return_status)
+
+
+def y0(x: ArrayOrFloat, *, return_status: bool = False) -> CheckedReturn:
+    """Evaluate zero-anchored Bessel function of the second kind Y_0(x) (<= 0.9 ULP across all zeros on [0, 64])."""
+    return _eval_1(x, _ext.y0_scalar, _ext.y0_batch, return_status)
+
+
+def y1(x: ArrayOrFloat, *, return_status: bool = False) -> CheckedReturn:
+    """Evaluate zero-anchored Bessel function of the second kind Y_1(x) (<= 0.8 ULP across all zeros on [0, 64])."""
+    return _eval_1(x, _ext.y1_scalar, _ext.y1_batch, return_status)
+
+
 __all__ = [
     "hyp1f1",
     "hyperu",
@@ -185,6 +227,10 @@ __all__ = [
     "gammaincinv",
     "gammainccinv",
     "jv",
+    "j0",
+    "j1",
+    "y0",
+    "y1",
     "betainc",
     "betaincinv",
     "STATUS_OK",

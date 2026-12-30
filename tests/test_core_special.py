@@ -155,6 +155,63 @@ class TestCoreSpecial(unittest.TestCase):
         b_asym3 = cs.betainc(138021893.806728, 7.155e-5, 1.0 - 1e-12)
         self.assertAlmostEqual(b_asym3, 5.944825407339475e-04, delta=1e-16)
 
+    def test_v21_zero_anchored_bessel_j0_j1_y0_y1(self):
+        # Exact parity & special IEEE-754 values + checked status codes
+        self.assertEqual(cs.j0(0.0), 1.0)
+        self.assertEqual(cs.j0(-0.0), 1.0)
+        self.assertEqual(cs.j0(3.5), cs.j0(-3.5))
+        self.assertEqual(cs.j1(0.0), 0.0)
+        self.assertEqual(math.copysign(1.0, cs.j1(-0.0)), -1.0)
+        self.assertEqual(cs.j1(-3.5), -cs.j1(3.5))
+        self.assertEqual(cs.j0(float("inf")), 0.0)
+        self.assertEqual(cs.j1(float("inf")), 0.0)
+        self.assertEqual(cs.y0(float("inf")), 0.0)
+        self.assertEqual(cs.y1(float("inf")), 0.0)
+
+        v, st = cs.y0(0.0, return_status=True)
+        self.assertEqual(v, float("-inf"))
+        self.assertEqual(st, cs.STATUS_OVERFLOW)
+        v, st = cs.y1(0.0, return_status=True)
+        self.assertEqual(v, float("-inf"))
+        self.assertEqual(st, cs.STATUS_OVERFLOW)
+        v, st = cs.y0(-1.0, return_status=True)
+        self.assertTrue(math.isnan(v))
+        self.assertEqual(st, cs.STATUS_DOMAIN_UNSUPPORTED)
+        v, st = cs.y1(-1.0, return_status=True)
+        self.assertTrue(math.isnan(v))
+        self.assertEqual(st, cs.STATUS_DOMAIN_UNSUPPORTED)
+        for fn in (cs.j0, cs.j1, cs.y0, cs.y1):
+            vn, stn = fn(float("nan"), return_status=True)
+            self.assertTrue(math.isnan(vn))
+            self.assertEqual(stn, cs.STATUS_NAN_INPUT)
+
+        # Near-zero accuracy check (where glibc & SciPy lose 14-17 orders of magnitude!)
+        # Independent 265-bit mpmath ground truth at exact IEEE-754 floats closest to first zeros:
+        near_zero_refs = [
+            (cs.j0, 2.4048255576957728, -6.10876525973673e-17),
+            (cs.j1, 3.8317059702075125, -6.149807356994906e-17),
+            (cs.y0, 0.8935769662791675, -2.3389279284062102e-17),
+            (cs.y1, 2.1971413260310170, 2.513306678922122e-17),
+        ]
+        for fn, x, exact in near_zero_refs:
+            got = fn(x)
+            self.assertAlmostEqual(got, exact, delta=abs(exact) * 2e-15)
+
+        # Wronskian identity: J_1(x)*Y_0(x) - J_0(x)*Y_1(x) = 2 / (pi * x)
+        xs = np.array([1e-6, 0.25, 0.8935769662791675, 2.4048255576957728, 15.0, 63.5, 250.0])
+        wronsk = cs.j1(xs) * cs.y0(xs) - cs.j0(xs) * cs.y1(xs)
+        expected = 2.0 / (math.pi * xs)
+        rel_err = np.max(np.abs(wronsk - expected) / expected)
+        self.assertLess(rel_err, 5e-15)
+
+        # Vectorized return_status
+        vals, sts = cs.y0(np.array([1.0, 0.0, -2.0, float("nan")]), return_status=True)
+        self.assertEqual(
+            sts.tolist(),
+            [cs.STATUS_OK, cs.STATUS_OVERFLOW, cs.STATUS_DOMAIN_UNSUPPORTED, cs.STATUS_NAN_INPUT],
+        )
+        self.assertAlmostEqual(vals[0], 0.08825696421567696, delta=1e-15)
+
 
 if __name__ == "__main__":
     unittest.main()

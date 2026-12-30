@@ -3,7 +3,8 @@ use std::time::{Duration, Instant};
 use core_special::distributions::{Beta, ChiSquared, Gamma, InverseGamma};
 use core_special::{
     betainc, betaincinv, betaincinv_checked, gammainc, gammaincc, gammainccinv, gammaincinv,
-    hyp1f1, hyp1f1_exact, hyperu, jv, Status,
+    hyp1f1, hyp1f1_exact, hyperu, j0, j0_checked, j1, j1_checked, jv, y0, y0_checked, y1,
+    y1_checked, Status,
 };
 
 fn nextafter_up(x: f64) -> f64 {
@@ -144,4 +145,38 @@ fn special_functions_and_checked_status_zero_panic() {
     assert!(Gamma::new(0.0, 1.0).is_err());
     assert!(ChiSquared::new(f64::NAN).is_err());
     assert!(InverseGamma::new(1.0, -5.0).is_err());
+}
+
+#[test]
+fn zero_anchored_bessel_j0_j1_y0_y1_near_zeros_and_wronskian() {
+    // Parity, special values, and fail-closed status codes
+    assert_eq!(j0(0.0), 1.0);
+    assert_eq!(j0(-3.5), j0(3.5));
+    assert_eq!(j1(-3.5), -j1(3.5));
+    assert_eq!(j0_checked(f64::NAN).status, Status::NanInput);
+    assert_eq!(j1_checked(f64::NAN).status, Status::NanInput);
+
+    let ry0_zero = y0_checked(0.0);
+    assert_eq!(ry0_zero.status, Status::Overflow);
+    assert_eq!(ry0_zero.value, f64::NEG_INFINITY);
+    let ry1_neg = y1_checked(-1.0);
+    assert_eq!(ry1_neg.status, Status::DomainUnsupported);
+    assert!(ry1_neg.value.is_nan());
+
+    // Exact IEEE-754 floats closest to first zeros (where glibc/SciPy lose 14-17 orders of magnitude)
+    let j0_z1 = j0(2.4048255576957728);
+    assert!((j0_z1 - (-6.10876525973673e-17)).abs() < 2e-31);
+    let j1_z1 = j1(3.8317059702075125);
+    assert!((j1_z1 - (-6.149807356994906e-17)).abs() < 2e-31);
+    let y0_z1 = y0(0.8935769662791675);
+    assert!((y0_z1 - (-2.3389279284062102e-17)).abs() < 2e-31);
+    let y1_z1 = y1(2.1971413260310170);
+    assert!((y1_z1 - 2.513306678922122e-17).abs() < 2e-31);
+
+    // Wronskian identity: J_1(x)*Y_0(x) - J_0(x)*Y_1(x) = 2 / (pi * x)
+    for &x in &[1e-6_f64, 0.25, 0.8935769662791675, 2.4048255576957728, 15.0, 63.5, 250.0] {
+        let w = j1(x) * y0(x) - j0(x) * y1(x);
+        let expected = 2.0 / (core::f64::consts::PI * x);
+        assert!((w - expected).abs() / expected < 5e-15, "Wronskian failed at x={x}");
+    }
 }

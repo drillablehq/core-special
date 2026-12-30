@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "date_utc": "2026-12-30",
+  "source": "bench/bessel_bit_identity_check.c",
+  "total_checks": 4000,
+  "per_kernel_checks": 1000,
+  "targets": [
+    "arm64_macos_clang",
+    "x86_64_linux_gcc_mfma",
+    "x86_64_linux_clang_mfma"
+  ],
+  "bit_identical_all_targets": true,
+  "fnv1a_hashes": {
+    "j0": "c60cf0490181808c",
+    "j1": "f57660d4497217fd",
+    "y0": "e5783fb0a7ba29f9",
+    "y1": "e0a109f7aaafda0c"
+  },
+  "mpfr_265bit_accuracy_0_to_64_all_81_zeros": {
+    "j0": { "n": 4450, "core_special_max_ulp": 0.65267, "glibc_max_ulp": 450179410498755.06, "scipy_max_ulp": 3578634724914828.5, "ns_per_call_x86_64_o3": 44.47 },
+    "j1": { "n": 4450, "core_special_max_ulp": 0.76541, "glibc_max_ulp": 446169415024631.2, "scipy_max_ulp": 4233850107013579.0, "ns_per_call_x86_64_o3": 48.27 },
+    "y0": { "n": 4471, "core_special_max_ulp": 0.80522, "glibc_max_ulp": 5920543797734652.0, "scipy_max_ulp": 1.0515792897862788e16, "ns_per_call_x86_64_o3": 45.19 },
+    "y1": { "n": 4450, "core_special_max_ulp": 0.77293, "glibc_max_ulp": 5557275141094985.0, "scipy_max_ulp": 2.96132991430754e17, "ns_per_call_x86_64_o3": 53.03 }
+  }
+}

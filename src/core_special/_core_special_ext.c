@@ -126,6 +126,47 @@ static PyObject *py_##NAME##_scalar(PyObject *self, PyObject *args) { \
     return PyFloat_FromDouble(FN(a, b)); \
 }
 
+#define DEFINE_BATCH_1(NAME, FN, FNS) \
+static PyObject *py_##NAME##_batch(PyObject *self, PyObject *args) { \
+    (void)self; \
+    PyObject *oa, *oout, *ost = Py_None; \
+    if (!PyArg_ParseTuple(args, "OO|O", &oa, &oout, &ost)) return NULL; \
+    Py_buffer va, vout, vst; \
+    const double *pa; double *pout; uint8_t *pst = NULL; \
+    Py_ssize_t na, nout, nst = 0; \
+    if (get_f64_buf(oa, &va, &pa, &na) != 0) return NULL; \
+    if (get_f64_mut(oout, &vout, &pout, &nout) != 0) { PyBuffer_Release(&va); return NULL; } \
+    int has_st = (ost != Py_None); \
+    if (has_st && get_u8_mut(ost, &vst, &pst, &nst) != 0) { \
+        PyBuffer_Release(&va); PyBuffer_Release(&vout); return NULL; \
+    } \
+    if (na != nout || (has_st && na != nst)) { \
+        PyBuffer_Release(&va); PyBuffer_Release(&vout); \
+        if (has_st) PyBuffer_Release(&vst); \
+        PyErr_SetString(PyExc_ValueError, "Buffer length mismatch"); \
+        return NULL; \
+    } \
+    if (has_st) { \
+        for (Py_ssize_t i = 0; i < na; ++i) pout[i] = FNS(pa[i], &pst[i]); \
+        PyBuffer_Release(&vst); \
+    } else { \
+        for (Py_ssize_t i = 0; i < na; ++i) pout[i] = FN(pa[i]); \
+    } \
+    PyBuffer_Release(&va); PyBuffer_Release(&vout); \
+    Py_RETURN_NONE; \
+} \
+static PyObject *py_##NAME##_scalar(PyObject *self, PyObject *args) { \
+    (void)self; \
+    double a; int want_st = 0; \
+    if (!PyArg_ParseTuple(args, "d|p", &a, &want_st)) return NULL; \
+    if (want_st) { \
+        uint8_t st = 0; \
+        double r = FNS(a, &st); \
+        return Py_BuildValue("(dB)", r, st); \
+    } \
+    return PyFloat_FromDouble(FN(a)); \
+}
+
 DEFINE_BATCH_3(hyp1f1_fast, cs_hyp1f1_fast, cs_hyp1f1_fast_s)
 DEFINE_BATCH_3(hyp1f1_exact, cs_hyp1f1_exact, cs_hyp1f1_exact_s)
 DEFINE_BATCH_3(hyperu, cs_hyperu_fast, cs_hyperu_fast_s)
@@ -136,6 +177,10 @@ DEFINE_BATCH_2(gammainccinv, cs_gammainccinv_fast, cs_gammainccinv_fast_s)
 DEFINE_BATCH_2(jv, cs_jv_fast, cs_jv_fast_s)
 DEFINE_BATCH_3(betainc, cs_betainc_fast, cs_betainc_fast_s)
 DEFINE_BATCH_3(betaincinv, cs_betaincinv_fast, cs_betaincinv_fast_s)
+DEFINE_BATCH_1(j0, cs_j0, cs_j0_s)
+DEFINE_BATCH_1(j1, cs_j1, cs_j1_s)
+DEFINE_BATCH_1(y0, cs_y0, cs_y0_s)
+DEFINE_BATCH_1(y1, cs_y1, cs_y1_s)
 
 static PyMethodDef CoreSpecialMethods[] = {
     {"hyp1f1_fast_batch",  py_hyp1f1_fast_batch,  METH_VARARGS, "Batch hyp1f1 fast kernel"},
@@ -158,6 +203,14 @@ static PyMethodDef CoreSpecialMethods[] = {
     {"betainc_scalar", py_betainc_scalar, METH_VARARGS, "Scalar betainc kernel"},
     {"betaincinv_batch",  py_betaincinv_batch,  METH_VARARGS, "Batch betaincinv kernel"},
     {"betaincinv_scalar", py_betaincinv_scalar, METH_VARARGS, "Scalar betaincinv kernel"},
+    {"j0_batch",  py_j0_batch,  METH_VARARGS, "Batch zero-anchored j0 kernel"},
+    {"j0_scalar", py_j0_scalar, METH_VARARGS, "Scalar zero-anchored j0 kernel"},
+    {"j1_batch",  py_j1_batch,  METH_VARARGS, "Batch zero-anchored j1 kernel"},
+    {"j1_scalar", py_j1_scalar, METH_VARARGS, "Scalar zero-anchored j1 kernel"},
+    {"y0_batch",  py_y0_batch,  METH_VARARGS, "Batch zero-anchored y0 kernel"},
+    {"y0_scalar", py_y0_scalar, METH_VARARGS, "Scalar zero-anchored y0 kernel"},
+    {"y1_batch",  py_y1_batch,  METH_VARARGS, "Batch zero-anchored y1 kernel"},
+    {"y1_scalar", py_y1_scalar, METH_VARARGS, "Scalar zero-anchored y1 kernel"},
     {NULL, NULL, 0, NULL}
 };
 

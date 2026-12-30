@@ -29,6 +29,9 @@ jobs:
             -Wall -Wextra -Werror -pedantic -Wconversion -Wshadow -Wundef -Wstrict-prototypes \
             -Iinclude bench/bit_identity_check.c -lm -o /tmp/bit_id
           /tmp/bit_id >/dev/null
+          cc -std=c99 -O3 -ffp-contract=off $ARCH_FLAGS -Wall -Wextra -Werror -pedantic \
+            -Iinclude bench/bessel_bit_identity_check.c -lm -o /tmp/bessel_bit_id
+          /tmp/bessel_bit_id >/dev/null
 
       - name: C99 object symbol audit (zero libm transcendentals)
         run: |
@@ -177,4 +180,6 @@ jobs:
         run: python3 -m unittest discover -s tests -v
 
       - name: Run deterministic verification suite (primary split)
-        run: python3 eval.py --split primary
+        run: |
+          python3 eval.py --split primary
+          python3 bench/verify_bessel_01.py

@@ -72,6 +72,10 @@ extern "C" {
     fn cs_rs_jv_s(v: f64, x: f64, st: *mut u8) -> f64;
     fn cs_rs_betainc_s(a: f64, b: f64, x: f64, st: *mut u8) -> f64;
     fn cs_rs_betaincinv_s(a: f64, b: f64, p: f64, st: *mut u8) -> f64;
+    fn cs_rs_j0_s(x: f64, st: *mut u8) -> f64;
+    fn cs_rs_j1_s(x: f64, st: *mut u8) -> f64;
+    fn cs_rs_y0_s(x: f64, st: *mut u8) -> f64;
+    fn cs_rs_y1_s(x: f64, st: *mut u8) -> f64;
 }
 
 /// Confluent hypergeometric function `M(a, b, z)` (fast mode).
@@ -212,6 +216,62 @@ pub fn betaincinv_checked(a: f64, b: f64, p: f64) -> EvalResult {
 #[inline]
 pub fn betaincinv(a: f64, b: f64, p: f64) -> f64 {
     betaincinv_checked(a, b, p).value
+}
+
+/// Zero-anchored Bessel function of the first kind `J_0(x)` (`<= 0.7 ULP` across all zeros on `[0, 64]`).
+#[inline]
+pub fn j0_checked(x: f64) -> EvalResult {
+    let mut st = 0u8;
+    let value = unsafe { cs_rs_j0_s(x, &mut st) };
+    EvalResult { value, status: Status::from_u8(st) }
+}
+
+/// Zero-anchored Bessel function of the first kind `J_0(x)`.
+#[inline]
+pub fn j0(x: f64) -> f64 {
+    j0_checked(x).value
+}
+
+/// Zero-anchored Bessel function of the first kind `J_1(x)` (`<= 0.8 ULP` across all zeros on `[0, 64]`).
+#[inline]
+pub fn j1_checked(x: f64) -> EvalResult {
+    let mut st = 0u8;
+    let value = unsafe { cs_rs_j1_s(x, &mut st) };
+    EvalResult { value, status: Status::from_u8(st) }
+}
+
+/// Zero-anchored Bessel function of the first kind `J_1(x)`.
+#[inline]
+pub fn j1(x: f64) -> f64 {
+    j1_checked(x).value
+}
+
+/// Zero-anchored Bessel function of the second kind `Y_0(x)` (`<= 0.9 ULP` across all zeros on `[0, 64]`).
+#[inline]
+pub fn y0_checked(x: f64) -> EvalResult {
+    let mut st = 0u8;
+    let value = unsafe { cs_rs_y0_s(x, &mut st) };
+    EvalResult { value, status: Status::from_u8(st) }
+}
+
+/// Zero-anchored Bessel function of the second kind `Y_0(x)`.
+#[inline]
+pub fn y0(x: f64) -> f64 {
+    y0_checked(x).value
+}
+
+/// Zero-anchored Bessel function of the second kind `Y_1(x)` (`<= 0.8 ULP` across all zeros on `[0, 64]`).
+#[inline]
+pub fn y1_checked(x: f64) -> EvalResult {
+    let mut st = 0u8;
+    let value = unsafe { cs_rs_y1_s(x, &mut st) };
+    EvalResult { value, status: Status::from_u8(st) }
+}
+
+/// Zero-anchored Bessel function of the second kind `Y_1(x)`.
+#[inline]
+pub fn y1(x: f64) -> f64 {
+    y1_checked(x).value
 }
 
 /// Drop-in, zero-panic, zero-hang, strictly monotone distributions matching `statrs` ergonomics

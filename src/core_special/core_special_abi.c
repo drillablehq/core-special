@@ -39,3 +39,19 @@ void cs_betainc_fast_batch(int n, const double *a, const double *b, const double
 void cs_betaincinv_fast_batch(int n, const double *a, const double *b, const double *p, double *out) {
     for (int i = 0; i < n; ++i) out[i] = cs_betaincinv_fast(a[i], b[i], p[i]);
 }
+
+void cs_j0_batch(int n, const double *x, double *out) {
+    for (int i = 0; i < n; ++i) out[i] = cs_j0(x[i]);
+}
+
+void cs_j1_batch(int n, const double *x, double *out) {
+    for (int i = 0; i < n; ++i) out[i] = cs_j1(x[i]);
+}
+
+void cs_y0_batch(int n, const double *x, double *out) {
+    for (int i = 0; i < n; ++i) out[i] = cs_y0(x[i]);
+}
+
+void cs_y1_batch(int n, const double *x, double *out) {
+    for (int i = 0; i < n; ++i) out[i] = cs_y1(x[i]);
+}
